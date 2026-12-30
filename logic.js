@@ -8,7 +8,8 @@ export function parseCapture(text){
     else if(/ran|run|gym|workout|yoga|walk|steps|swim|cycle|lift|stretch/.test(s)){type='workout';unit=/step/.test(s)?'steps':'min';}
     else if(/ate|eat|breakfast|lunch|dinner|snack|meal|salad|eggs|oats/.test(s))type='food';
     else if(/read|book|pages|chapter/.test(s)){type='book';unit='pages';}
-    else if(/call|meet|message|email|ping|coffee with/.test(s))type='people';
+    else if(/^(email|message|ping|send|write|reply|follow up|schedule|book|prepare|review|finish|complete|submit|pay|buy|fix|update|draft)\b/.test(s))type='task';
+    else if(/call|meet|coffee with/.test(s))type='people';
     else if(/goal|target|save|learn|build .*by|finish .*by/.test(s))type='goal';
     const urgent=/urgent|asap|today|deadline|must/.test(s), important=/important|priority|key|critical|board|client|launch/.test(s);
     const time=(s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/)||[])[0]||null;
@@ -50,3 +51,5 @@ export function weeklyInsights(days=[]){
     headline:workouts>=4?'Movement is carrying your week.':water<1200?'Hydration is the easiest win this week.':'Consistency beats intensity this week.'};
 }
 export function progressPct(items){if(!items.length)return 0;return Math.round(items.filter(i=>i.done).length/items.length*100);}
+
+export function displayText(raw){return String(raw||'').replace(/\s*\b\d+\s*(?:min|mins|minutes|hour|hr)\b/i,'').replace(/\s{2,}/g,' ').trim();}

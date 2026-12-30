@@ -8,7 +8,8 @@ function parseCapture(text){
     else if(/ran|run|gym|workout|yoga|walk|steps|swim|cycle|lift|stretch/.test(s)){type='workout';unit=/step/.test(s)?'steps':'min';}
     else if(/ate|eat|breakfast|lunch|dinner|snack|meal|salad|eggs|oats/.test(s))type='food';
     else if(/read|book|pages|chapter/.test(s)){type='book';unit='pages';}
-    else if(/call|meet|message|email|ping|coffee with/.test(s))type='people';
+    else if(/^(email|message|ping|send|write|reply|follow up|schedule|book|prepare|review|finish|complete|submit|pay|buy|fix|update|draft)\b/.test(s))type='task';
+    else if(/call|meet|coffee with/.test(s))type='people';
     else if(/goal|target|save|learn|build .*by|finish .*by/.test(s))type='goal';
     const urgent=/urgent|asap|today|deadline|must/.test(s), important=/important|priority|key|critical|board|client|launch/.test(s);
     const time=(s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/)||[])[0]||null;
@@ -60,6 +61,7 @@ let state=JSON.parse(localStorage.getItem('dayorbit-v2')||'null')||{items:sample
 {date:'Fri',tasksDone:6,waterMl:1900,workoutMin:0,pages:15},{date:'Sat',tasksDone:4,waterMl:1600,workoutMin:60,pages:30}]};
 function save(){localStorage.setItem('dayorbit-v2',JSON.stringify(state));}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function displayText(raw){return String(raw||'').replace(/\s*\b\d+\s*(?:min|mins|minutes|hour|hr)\b/i,'').replace(/\s{2,}/g,' ').trim();}
 const icons={task:'✓',water:'💧',supplement:'💊',workout:'🏃',food:'🥗',book:'📖',people:'🤝',goal:'🎯'};
 function totals(){const t={water:0,workout:0,pages:0};state.items.forEach(i=>{if(i.type==='water')t.water+=i.value||0;if(i.type==='workout')t.workout+=i.value||0;if(i.type==='book')t.pages+=i.value||0;});return t;}
 function render(){
@@ -71,7 +73,7 @@ function render(){
  const tasks=state.items.filter(i=>i.type==='task');
  $('tasks').innerHTML=tasks.length?tasks.map(i=>`<div class="item"><input type="checkbox" data-id="${i.id}" ${i.done?'checked':''}><span>${esc(i.raw)}</span><span class="score">${priorityScore(i,ready)}</span></div>`).join(''):'<p class="muted">No tasks yet. Capture your day above.</p>';
  const plan=adaptivePlan(tasks,ready);
- $('plan').innerHTML=plan.length?plan.map(p=>`<div class="item"><b>${p.start}</b><span>${esc(p.raw)} · ${p.plannedMin} min${p.defer?' · defer if tired':''}</span><span class="score">${p.score}</span></div>`).join(''):'<p class="muted">Your adaptive schedule appears here, sized to your readiness.</p>';
+ $('plan').innerHTML=plan.length?plan.map(p=>`<div class="item"><b>${p.start}</b><span>${esc(displayText(p.raw))} · ${p.plannedMin} min${p.defer?' · defer if tired':''}</span><span class="score">${p.score}</span></div>`).join(''):'<p class="muted">Your adaptive schedule appears here, sized to your readiness.</p>';
  const risk=habitRisk({streak:6,missedLast7:t.workout?1:3,doneToday:t.workout>0});
  $('health').innerHTML=`<p>💧 Water <b>${t.water} ml</b> / 2000</p><div class="bar"><i style="width:${Math.min(100,t.water/20)}%"></i></div>
  <p>🏃 Movement <b>${t.workout} min</b> · habit risk <b>${risk.label} (${risk.risk})</b></p>
