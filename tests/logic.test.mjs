@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert';
+import {parseCapture,priorityScore,readinessScore,habitRisk,goalForecast,adaptivePlan,weeklyInsights,progressPct} from '../logic.js';
+test('parser multi-intent',()=>{const r=parseCapture('Finish deck urgent 60 min, drank 500ml water, took vitamin D, ran 30 min, read 20 pages, call Priya, ate salad lunch');
+assert.deepEqual(r.map(x=>x.type),['task','water','supplement','workout','book','people','food']);assert.equal(r[1].value,500);});
+test('scores and forecast',()=>{assert.ok(priorityScore({urgent:true,important:true,duration:30},80)>80);
+assert.ok(readinessScore({sleep:8,energy:8,mood:8,waterMl:2000,workoutMin:45})>85);
+assert.equal(habitRisk({streak:10,missedLast7:0,doneToday:true}).label,'Stable');
+assert.equal(goalForecast({current:50,target:100,perDay:10}).days,5);});
+test('plan and weekly',()=>{const p=adaptivePlan([{raw:'a',duration:30},{raw:'b',duration:30,urgent:true}],70);assert.equal(p[0].raw,'b');
+assert.equal(weeklyInsights([{date:'Mon',tasksDone:3,waterMl:2000,workoutMin:30,pages:10}]).pages,10);
+assert.equal(progressPct([{done:true},{done:false}]),50);});
