@@ -52,4 +52,6 @@ export function weeklyInsights(days=[]){
 }
 export function progressPct(items){if(!items.length)return 0;return Math.round(items.filter(i=>i.done).length/items.length*100);}
 
+export function sortTasks(tasks,readiness=70){return [...tasks].sort((a,b)=>(a.done-b.done)||(priorityScore(b,readiness)-priorityScore(a,readiness)));}
+
 export function displayText(raw){return String(raw||'').replace(/\s*\b\d+\s*(?:min|mins|minutes|hour|hr)\b/i,'').replace(/\s{2,}/g,' ').trim();}

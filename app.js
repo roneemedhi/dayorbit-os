@@ -51,6 +51,7 @@ function weeklyInsights(days=[]){
     headline:workouts>=4?'Movement is carrying your week.':water<1200?'Hydration is the easiest win this week.':'Consistency beats intensity this week.'};
 }
 function progressPct(items){if(!items.length)return 0;return Math.round(items.filter(i=>i.done).length/items.length*100);}
+function sortTasks(tasks,readiness=70){return [...tasks].sort((a,b)=>(a.done-b.done)||(priorityScore(b,readiness)-priorityScore(a,readiness)));}
 
 const $=id=>document.getElementById(id);
 const SAMPLE='Finish board deck urgent 60 min, drank 750ml water, took vitamin D, ran 30 min, read 20 pages, call Priya, ate salad lunch, review launch plan important 45 min';
@@ -71,7 +72,7 @@ function render(){
  $('ready').textContent=ready;$('readyNote').textContent=ready>=75?'Strong day. Protect the big task.':ready>=50?'Steady. Short wins first.':'Low battery. Lighter plan applied.';
  const pct=progressPct(state.items);$('ringTxt').textContent=pct+'%';$('ring').style.strokeDashoffset=352-(352*pct/100);
  const tasks=state.items.filter(i=>i.type==='task');
- $('tasks').innerHTML=tasks.length?tasks.map(i=>`<div class="item"><input type="checkbox" data-id="${i.id}" ${i.done?'checked':''}><span>${esc(i.raw)}</span><span class="score">${priorityScore(i,ready)}</span></div>`).join(''):'<p class="muted">No tasks yet. Capture your day above.</p>';
+ $('tasks').innerHTML=tasks.length?sortTasks(tasks,ready).map(i=>`<div class="item"><label class="check"><input type="checkbox" data-id="${i.id}" aria-label="Mark done: ${esc(i.raw)}" ${i.done?'checked':''}></label><span>${esc(i.raw)}</span><span class="score">${priorityScore(i,ready)}</span></div>`).join(''):'<p class="muted">No tasks yet. Capture your day above.</p>';
  const plan=adaptivePlan(tasks,ready);
  $('plan').innerHTML=plan.length?plan.map(p=>`<div class="item"><b>${p.start}</b><span>${esc(displayText(p.raw))} · ${p.plannedMin} min${p.defer?' · defer if tired':''}</span><span class="score">${p.score}</span></div>`).join(''):'<p class="muted">Your adaptive schedule appears here, sized to your readiness.</p>';
  const risk=habitRisk({streak:6,missedLast7:t.workout?1:3,doneToday:t.workout>0});
@@ -79,7 +80,7 @@ function render(){
  <p>🏃 Movement <b>${t.workout} min</b> · habit risk <b>${risk.label} (${risk.risk})</b></p>
  ${state.items.filter(i=>['supplement','food','workout','water'].includes(i.type)).map(i=>`<div class="item"><span>${icons[i.type]} ${esc(i.raw)}</span></div>`).join('')||'<p class="muted">Log water, food, supplements and workouts in one sentence.</p>'}`;
  const fc=goalForecast({current:Math.min(100,t.pages*2+state.items.filter(i=>i.done).length*5),target:100,perDay:8});
- $('life').innerHTML=(state.items.filter(i=>['book','people','goal'].includes(i.type)).map(i=>`<div class="item"><input type="checkbox" data-id="${i.id}" ${i.done?'checked':''}><span>${icons[i.type]} ${esc(i.raw)}</span></div>`).join('')||'<p class="muted">Books, people and goals land here.</p>')
+ $('life').innerHTML=(state.items.filter(i=>['book','people','goal'].includes(i.type)).map(i=>`<div class="item"><label class="check"><input type="checkbox" data-id="${i.id}" aria-label="Mark done: ${esc(i.raw)}" ${i.done?'checked':''}></label><span>${icons[i.type]} ${esc(i.raw)}</span></div>`).join('')||'<p class="muted">Books, people and goals land here.</p>')
  +`<p style="margin-top:14px">🎯 Goal forecast: <b>${fc.pct}%</b> there, ETA <b>${fc.eta||'—'}</b> (${fc.days??'—'} days at current pace)</p><div class="bar"><i style="width:${fc.pct}%"></i></div><p class="muted">🔥 Streak: 6 days · keep the orbit unbroken.</p>`;
  const w=weeklyInsights([...state.history,{date:'Today',tasksDone:tasks.filter(i=>i.done).length,waterMl:t.water,workoutMin:t.workout,pages:t.pages}]);
  $('weekly').innerHTML=`<p><b>${w.headline}</b></p><p class="muted">${w.tasksDone} tasks done · avg ${w.avgWaterMl} ml water · ${w.workoutDays} movement days · ${w.pages} pages read · best day ${w.bestDay||'—'}.</p><p class="muted">Sample history included so insights work instantly. Export, import or clear anytime.</p>`;
@@ -92,8 +93,11 @@ $('add').onclick=add;$('cap').onkeydown=e=>{if(e.key==='Enter')add();};
 $('sample').onclick=()=>{state.items=sampleItems();$('cap').value='';$('preview').innerHTML='';render();};
 ['sleep','energy','mood'].forEach(k=>$(k).oninput=()=>{state[k]=+$(k).value;render();});
 $('profile').oninput=()=>{state.profile=$('profile').value;render();};
-$('theme').onclick=()=>document.body.classList.toggle('light');
-$('clear').onclick=()=>{state.items=[];render();};
+function applyTheme(t,persist){document.documentElement.dataset.theme=t;const b=$('theme');b.setAttribute('aria-pressed',String(t==='light'));b.textContent=t==='light'?'Dark theme':'Light theme';b.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');if(persist)try{localStorage.setItem('dayorbit-theme',t);}catch(e){}}
+applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark',false);
+$('theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true);
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',e=>{let saved=null;try{saved=localStorage.getItem('dayorbit-theme');}catch(_){}if(saved!=='light'&&saved!=='dark')applyTheme(e.matches?'light':'dark',false);});}catch(e){}
+$('clear').onclick=()=>{state.items=[];$('cap').value='';$('preview').innerHTML='';render();};
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='dayorbit-export.json';a.click();};
 $('import').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{state={...state,...JSON.parse(txt)};render();}catch{alert('That file is not a DayOrbit export.');}});};
 let secs=1500,int=null;function showT(){$('timer').textContent=`${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;}
