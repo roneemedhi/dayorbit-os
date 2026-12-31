@@ -2,10 +2,7 @@
 <title>DayOrbit OS — One sentence. Your whole day, sorted.</title>
 <meta name="description" content="Free on-device Life OS: capture your day in one sentence and get tasks, health, goals, streaks and an adaptive plan.">
 <meta name="color-scheme" content="dark light">
-<script>
-/* Set theme before first paint: saved choice wins, else OS preference. No FOUC. */
-try{var t=localStorage.getItem('dayorbit-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}
-</script>
+<script src="theme.js"></script>
 <style>
 :root{
   color-scheme:dark;
