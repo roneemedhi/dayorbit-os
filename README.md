@@ -15,6 +15,7 @@ DayOrbit OS is a free, private Life OS for busy product leaders and builders. Ca
 - Energy and readiness score from sleep, energy, mood, water and movement
 - Habit-risk prediction, streaks and goal forecasting with ETA
 - Weekly review insights, focus timer, progress ring
+- Calm 3D orbit scene: readiness core with task, health, goal and focus satellites that brighten as your day completes (decorative, reduced-motion and low-power safe)
 - Export and import JSON, local persistence, optional local-only profile name
 - Honest on-device intelligence: no cloud AI, no account, no password, no payments
 
