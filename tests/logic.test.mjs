@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert';
-import {parseCapture,priorityScore,readinessScore,habitRisk,goalForecast,adaptivePlan,weeklyInsights,progressPct,displayText} from '../logic.js';
+import {parseCapture,priorityScore,readinessScore,habitRisk,goalForecast,adaptivePlan,weeklyInsights,progressPct,displayText,sortTasks} from '../logic.js';
 test('parser multi-intent',()=>{const r=parseCapture('Finish deck urgent 60 min, drank 500ml water, took vitamin D, ran 30 min, read 20 pages, call Priya, ate salad lunch');
 assert.deepEqual(r.map(x=>x.type),['task','water','supplement','workout','book','people','food']);assert.equal(r[1].value,500);});
 test('scores and forecast',()=>{assert.ok(priorityScore({urgent:true,important:true,duration:30},80)>80);
@@ -10,3 +10,4 @@ test('plan and weekly',()=>{const p=adaptivePlan([{raw:'a',duration:30},{raw:'b'
 assert.equal(weeklyInsights([{date:'Mon',tasksDone:3,waterMl:2000,workoutMin:30,pages:10}]).pages,10);
 assert.equal(progressPct([{done:true},{done:false}]),50);});
 test('task verbs and duration display',()=>{assert.equal(parseCapture('Email Ana urgent')[0].type,'task');assert.equal(parseCapture('call Priya')[0].type,'people');assert.equal(displayText('Finish board deck urgent 60 min'),'Finish board deck urgent');});
+test('tasks sorted by priority, done last',()=>{const r=sortTasks([{raw:'tidy desk',duration:30,done:false},{raw:'deck',duration:60,urgent:true,important:true,done:false},{raw:'old urgent',duration:30,urgent:true,done:true}],70);assert.deepEqual(r.map(x=>x.raw),['deck','tidy desk','old urgent']);});
