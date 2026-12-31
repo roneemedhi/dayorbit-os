@@ -117,6 +117,71 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;height:48px;m
 @media(max-width:360px){.orbit-scene{--rx:80px;--ry:50px;height:172px}.orbit-sat{padding:6px 8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.orbit-sat{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* --- 3D walkthrough: explorable readiness orbit (DOM hotspots + canvas) --- */
+.walk{margin-top:14px}
+.walk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.walk-head h2{font-size:22px;margin:0}
+.walk-progress{font-weight:800;color:var(--accent);font-size:14px;margin:4px 0 0}
+.walk-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);gap:14px;margin-top:12px;align-items:stretch}
+.walk-stage{position:relative;height:392px;border:1px solid var(--border);border-radius:20px;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(420px 220px at 50% 62%,var(--glow-b),transparent 72%),radial-gradient(300px 180px at 18% 0%,var(--glow-a),transparent 70%),var(--surface-2)}
+.walk-stage:active{cursor:grabbing}
+.walk-stage:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.walk-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.walk-hotspot{position:absolute;left:50%;top:50%;height:auto;min-height:66px;min-width:76px;max-width:112px;padding:8px 10px 7px;flex-direction:column;gap:2px;white-space:normal;background:var(--surface);color:var(--text);border:2px solid var(--st,var(--accent));border-radius:16px;box-shadow:0 12px 24px rgba(0,0,0,.28);transform:translate(-50%,-100%);line-height:1.15}
+.walk-hotspot[data-station="core"]{--st:#a78bfa;left:50%;top:56%}
+.walk-hotspot[data-station="tasks"]{--st:#a78bfa;left:82%;top:62%}
+.walk-hotspot[data-station="health"]{--st:#34d399;left:50%;top:88%}
+.walk-hotspot[data-station="goals"]{--st:#f472b6;left:18%;top:62%}
+.walk-hotspot[data-station="focus"]{--st:#22d3ee;left:50%;top:34%}
+:root[data-theme="light"] .walk-hotspot[data-station="core"]{--st:#6d28d9}
+:root[data-theme="light"] .walk-hotspot[data-station="tasks"]{--st:#6d28d9}
+:root[data-theme="light"] .walk-hotspot[data-station="health"]{--st:#047857}
+:root[data-theme="light"] .walk-hotspot[data-station="goals"]{--st:#be185d}
+:root[data-theme="light"] .walk-hotspot[data-station="focus"]{--st:#0e7490}
+.walk-hotspot.is-active{background:var(--chip-bg);color:var(--chip-text);box-shadow:0 0 0 3px var(--focus),0 16px 30px rgba(0,0,0,.32);animation:walk-pulse 1.8s ease-in-out infinite}
+@keyframes walk-pulse{0%,100%{box-shadow:0 0 0 3px var(--focus),0 16px 30px rgba(0,0,0,.32)}50%{box-shadow:0 0 0 7px var(--glow-b),0 16px 30px rgba(0,0,0,.32)}}
+.walk-stage.walk-calm .walk-hotspot{animation:none!important}
+.walk-label{font-size:13px;font-weight:900;letter-spacing:.02em}
+.walk-value{font-size:11px;font-weight:800;color:var(--accent)}
+.walk-hotspot.is-active .walk-value{color:var(--chip-text)}
+.walk-struct{position:relative;width:36px;height:30px;display:block}
+.walk-struct i{position:absolute;left:50%;top:50%;display:block}
+.walk-hotspot[data-station="core"] .walk-struct i{width:32px;height:32px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65),transparent 42%),linear-gradient(145deg,var(--btn-a),var(--btn-b));box-shadow:inset -7px -8px 14px rgba(0,0,0,.3)}
+.walk-hotspot[data-station="tasks"] .walk-struct i{width:30px;height:8px;border-radius:3px;transform:translate(-50%,-50%);background:var(--st);box-shadow:0 -11px 0 var(--st),0 11px 0 var(--st);opacity:.92}
+.walk-hotspot[data-station="health"] .walk-struct i{width:24px;height:24px;border-radius:4px 50% 50% 50%;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(145deg,#34d399,#047857)}
+.walk-hotspot[data-station="goals"] .walk-struct i{width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--st) 0 22%,var(--surface) 23% 42%,var(--st) 43% 62%,var(--surface) 63% 80%,var(--st) 81% 100%)}
+.walk-hotspot[data-station="focus"] .walk-struct i{width:24px;height:24px;border-radius:5px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(145deg,#22d3ee,#0e7490);box-shadow:inset -5px -5px 10px rgba(0,0,0,.25)}
+.walk-panel{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;min-width:0}
+.walk-panel h3{font-size:20px;margin:2px 0 2px}
+.walk-tag{color:var(--muted);font-size:13px;font-weight:700;margin:0}
+.walk-metric{font-size:26px;font-weight:900;color:var(--accent);margin:12px 0 4px;line-height:1.15;overflow-wrap:anywhere}
+.walk-detail{font-weight:700;margin:0 0 8px;line-height:1.45}
+.walk-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.walk-controls button{flex:1 1 auto;padding:0 12px}
+.walk-help{margin:10px 0 0}
+.walk-minimap-wrap{margin-top:auto;padding-top:14px;text-align:center}
+.walk-minimap{position:relative;width:152px;height:132px;margin:0 auto}
+.walk-minimap::before{content:"";pointer-events:none;position:absolute;left:50%;top:50%;width:104px;height:104px;border:2px dashed var(--chip-border);border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
+.walk-dot:active{transform:translate(-50%,-50%)}
+.walk-dot{position:absolute;z-index:1;width:48px;height:48px;min-height:48px;padding:0;background:transparent;border:0;border-radius:50%;transform:translate(-50%,-50%)}
+.walk-dot::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--st,var(--accent));transform:translate(-50%,-50%)}
+.walk-dot.is-visited::after{background:var(--st,var(--accent))}
+.walk-dot.is-active::after{box-shadow:0 0 0 4px var(--focus);width:20px;height:20px}
+.walk-dot[data-map="core"]{--st:#a78bfa;left:50%;top:50%}
+.walk-dot[data-map="tasks"]{--st:#a78bfa;left:88%;top:50%}
+.walk-dot[data-map="health"]{--st:#34d399;left:50%;top:92%}
+.walk-dot[data-map="goals"]{--st:#f472b6;left:12%;top:50%}
+.walk-dot[data-map="focus"]{--st:#22d3ee;left:50%;top:8%}
+:root[data-theme="light"] .walk-dot[data-map="core"]{--st:#6d28d9}
+:root[data-theme="light"] .walk-dot[data-map="tasks"]{--st:#6d28d9}
+:root[data-theme="light"] .walk-dot[data-map="health"]{--st:#047857}
+:root[data-theme="light"] .walk-dot[data-map="goals"]{--st:#be185d}
+:root[data-theme="light"] .walk-dot[data-map="focus"]{--st:#0e7490}
+.walk-map-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}
+@media(max-width:900px){.walk-layout{grid-template-columns:minmax(0,1fr)}.walk-stage{height:360px}}
+@media(max-width:480px){.walk-stage{height:336px}.walk-hotspot{min-width:70px;padding:7px 8px 6px}.walk-metric{font-size:23px}}
+@media(max-width:360px){.walk-stage{height:320px}.walk-hotspot{min-width:66px}.walk-label{font-size:12px}}
 </style></head><body><div class="bg" aria-hidden="true"></div><div class="wrap">
 <header><div><div class="logo">Day<span>Orbit</span> OS</div><div class="tag">One sentence. Your whole day, sorted. Free, private, on-device.</div></div>
 <div class="row"><label class="vh" for="profile">Your name (local only)</label><input id="profile" placeholder="Your name (local only)" autocomplete="name" style="width:190px"><button class="ghost" id="theme" type="button" aria-pressed="false">Theme</button></div></header>
@@ -140,6 +205,56 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;height:48px;m
 <label for="mood">Mood <b id="moodV">6 / 10</b></label><input type="range" id="mood" min="1" max="10" value="6"></div>
 </section>
 
+<section class="card walk" aria-labelledby="walkTitle">
+<div class="walk-head"><div><p class="eyebrow">Explore · guided walkthrough</p><h2 id="walkTitle">Walk your readiness orbit</h2></div>
+<p class="walk-progress" id="walkProgress">Station 1 of 5 · Explored 1 of 5</p></div>
+<div class="bar" aria-hidden="true"><i id="walkBarFill" style="width:20%"></i></div>
+<div class="walk-layout">
+<div>
+<div class="walk-stage" id="walkStage" tabindex="0" role="group" aria-label="3D readiness orbit explorer" aria-describedby="walkHelp" data-station="core" data-yaw="-18" data-pitch="52" data-zoom="1.00">
+<canvas class="walk-canvas" id="walkCanvas" aria-hidden="true"></canvas>
+<button class="walk-hotspot" type="button" data-station="core" aria-pressed="true" aria-label="Core station, readiness"><span class="walk-struct" aria-hidden="true"><i></i></span><span class="walk-label">◉ Core</span><span class="walk-value">64</span></button>
+<button class="walk-hotspot" type="button" data-station="tasks" aria-pressed="false" aria-label="Tasks station"><span class="walk-struct" aria-hidden="true"><i></i></span><span class="walk-label">✓ Tasks</span><span class="walk-value">0/2 done</span></button>
+<button class="walk-hotspot" type="button" data-station="health" aria-pressed="false" aria-label="Health station"><span class="walk-struct" aria-hidden="true"><i></i></span><span class="walk-label">♥ Health</span><span class="walk-value">750 ml</span></button>
+<button class="walk-hotspot" type="button" data-station="goals" aria-pressed="false" aria-label="Goals station"><span class="walk-struct" aria-hidden="true"><i></i></span><span class="walk-label">◎ Goals</span><span class="walk-value">0/2 done</span></button>
+<button class="walk-hotspot" type="button" data-station="focus" aria-pressed="false" aria-label="Focus station"><span class="walk-struct" aria-hidden="true"><i></i></span><span class="walk-label">◆ Focus</span><span class="walk-value">25:00</span></button>
+</div>
+<div class="walk-controls">
+<button class="ghost" id="walkTour" type="button">Start guided tour</button>
+<button class="ghost" id="walkPrev" type="button">← Prev station</button>
+<button id="walkNext" type="button">Next station →</button>
+</div>
+<div class="walk-controls">
+<button class="ghost" id="walkZoomOut" type="button" aria-label="Zoom out">− Zoom</button>
+<button class="ghost" id="walkZoomIn" type="button" aria-label="Zoom in">+ Zoom</button>
+<button class="ghost" id="walkReset" type="button">Reset view</button>
+<button class="ghost" id="walkCalm" type="button" aria-pressed="false">Calm mode</button>
+</div>
+<p class="muted walk-help" id="walkHelp">Drag to orbit. Scroll or pinch to zoom. Shift-drag to pan. Arrow keys or WASD move between stations, + and − zoom, 0 resets. Tap a structure, or use the minimap, to zoom into it.</p>
+<p class="muted walk-help" id="walkCalmNote"></p>
+</div>
+<div class="walk-panel">
+<p class="eyebrow">Station briefing</p>
+<h3 id="walkPanelTitle">◉ Core station</h3>
+<p class="walk-tag" id="walkPanelTag">Your readiness core</p>
+<p class="walk-metric" id="walkMetric">64 readiness</p>
+<p class="walk-detail" id="walkDetail">Your live values appear here as you capture, tick and slide.</p>
+<p class="muted" id="walkBlurb">Sleep, energy, mood, water and movement combine into one readiness score. Everything else orbits this number.</p>
+<div class="walk-minimap-wrap">
+<div class="walk-minimap" id="walkMinimap" role="group" aria-label="Orbit minimap">
+<button class="walk-dot" type="button" data-map="focus" aria-label="Go to Focus station"></button>
+<button class="walk-dot" type="button" data-map="goals" aria-label="Go to Goals station"></button>
+<button class="walk-dot" type="button" data-map="core" aria-label="Go to Core station, explored"></button>
+<button class="walk-dot" type="button" data-map="tasks" aria-label="Go to Tasks station"></button>
+<button class="walk-dot" type="button" data-map="health" aria-label="Go to Health station"></button>
+</div>
+<p class="walk-map-label">Minimap · tap a station</p>
+</div>
+</div>
+</div>
+<p class="vh" id="walkLive" aria-live="polite"></p>
+</section>
+
 <section class="grid">
 <div class="card"><h2>Adaptive day plan</h2><div id="plan"><div class="item"><b>09:00</b><span>Finish board deck urgent · 60 min</span><span class="score">95</span></div><div class="item"><b>10:10</b><span>review launch plan important · 45 min</span><span class="score">65</span></div><p class="muted">Sized to your readiness score. Move the sliders and the plan re-orders itself.</p></div></div>
 <div class="card"><h2>Tasks, smart-prioritised</h2><div id="tasks"><div class="item"><input type="checkbox"><span>Finish board deck urgent 60 min</span><span class="score">95</span></div><div class="item"><input type="checkbox"><span>review launch plan important 45 min</span><span class="score">65</span></div><p class="muted">Score blends urgency, importance, duration and readiness. Tick a task and the ring moves.</p></div></div>
@@ -151,4 +266,4 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;height:48px;m
 </main>
 <footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer>
 </div>
-<script src="app.js" defer></script><script src="orbit.js" defer></script></body></html>
+<script src="app.js" defer></script><script src="orbit.js" defer></script><script src="walkthrough.js" defer></script></body></html>
